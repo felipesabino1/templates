@@ -79,9 +79,9 @@ namespace FFT{
         * here (https://github.com/simonlindholm/fft-precision/blob/master/fft-precision.md)
     */
     // multiplica dois polinomios modulo algum inteiro
-    template<int M> vl convMod(const vl &a, const vl &b) {
+    template<int M> vi convMod(const vi &a, const vi &b) {
         if (a.empty() || b.empty()) return {};
-        vl res(a.size() + b.size() - 1);
+        vi res(a.size() + b.size() - 1);
         int B=32-__builtin_clz(res.size()), n=1<<B, cut=int(sqrt(M));
         vector<C> L(n), R(n), outs(n), outl(n);
         for(int i = 0; i < a.size(); i++) L[i] = C((int)a[i] / cut, (int)a[i] % cut);
@@ -93,14 +93,15 @@ namespace FFT{
             outs[j] = (L[i] - conj(L[j])) * R[i] / (2.0 * n) / 1i;
         }
         fft(outl), fft(outs);
+        ll av,bv,cv;
         for(int i = 0; i < res.size(); i++) {
-            ll av = ll(real(outl[i])+.5), cv = ll(imag(outs[i])+.5);
-            ll bv = ll(imag(outl[i])+.5) + ll(real(outs[i])+.5);
+            av = ll(real(outl[i])+.5), cv = ll(imag(outs[i])+.5);
+            bv = ll(imag(outl[i])+.5) + ll(real(outs[i])+.5);
             res[i] = ((av % M * cut + bv) % M * cut + cv) % M;
         }
         return res;
     }
-    
+
     /*
         * Author: chilli
         * Date: 2019-04-16
