@@ -161,6 +161,7 @@ namespace geo{
         line l = strictIsect(a,b); if(l.p != pt_off) return l;
         #define i(x,y) if(onseg(x,y)) {l.q = l.p; l.p = x;}
         i(a.p,b); i(a.q,b); i(b.p,a); i(b.q,a);
+        if(l.q == pt_off) l.q = l.p;
         return l;
     }
     // 0 se ta fora, 1 se ta dentro e 2 se ta na borda
