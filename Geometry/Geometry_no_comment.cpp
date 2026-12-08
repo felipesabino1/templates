@@ -244,5 +244,34 @@ namespace geo{
         for (pt i : u) l.push_back(i);
         return l;
     }
+
+	// Computa A+B = {a+b : a \in A, b \in B}, tal que
+	// A e B eh convexo, A+B tbm eh convexo com |A|+|B| pontos
+	// O(|A|+|B|)
+	vpt minkowski(vpt p, vpt q) {
+		if(p.empty()) return q;
+		if(q.empty()) return p;
+		auto fix = [](vector<pt>& P) {
+			rotate(P.begin(), min_element(P.begin(), P.end()), P.end());
+			P.push_back(P[0]), P.push_back(P[1]);
+		};
+		fix(p), fix(q); vpt ret;
+		while (i < p.size()-2 || j < q.size()-2){
+			ret.push_back(p[i] + q[j]);
+			auto c = cross(p[i+1] - p[i],q[j+1]-q[j]);
+			if (c >= 0) i = min<int>(i+1, p.size()-2);
+			if (c <= 0) j = min<int>(j+1, q.size()-2);
+		}
+		return ret;
+	}
+	ld dist_convex(vpt p, vpt q) {
+		for (pt& i : p) i = i * -1;
+		auto s = minkowski(p, q);
+		if (inpol(s, pt(0, 0))) return 0;
+		ld ans = DINF;
+		for (int i = 0; i < s.size(); i++) ans = min(ans,
+				segdist(pt(0, 0), line(s[(i+1)%s.size()], s[i])));
+		return ans;
+	}
 }
 using namespace geo;
