@@ -4,7 +4,7 @@ const dd pi = acosl(-1.0), eps = 1e-9, DINF = 1e18;
 #define rad(x) ((x)*pi/180)
 #define sq(x) ((x)*(x))
 namespace geo{
-    using T = double;
+    using T = dd;
 
     bool eq(const T x,const T y){
         return fabs(x-y) < eps;
@@ -163,22 +163,26 @@ namespace geo{
         i(a.p,b); i(a.q,b); i(b.p,a); i(b.q,a);
         return l;
     }
-    // O(log(n))
-    bool inconvex(vpt& pol, pt p){
-        if (pol.size() == 0) return false;
-		if (pol.size() == 1) return p == pol[0];
+    // 0 se ta fora, 1 se ta dentro e 2 se ta na borda
+	int inconvex(vpt& pol, pt p){ // O(log(n))
+        if (pol.size() == 0) return 0;
+		if (pol.size() == 1) return p == pol[0] ? 2 : 0;
 		int l = 1, r = pol.size();
 		while (l < r) {
 			int m = (l+r)/2;
 			if (ccw(p, pol[0], pol[m])) l = m+1;
 			else r = m;
 		}
-		if (l == 1) return onseg(p, line(pol[0], pol[1]));
-		if (l == pol.size()) return false;
-		return !ccw(p, pol[l], pol[l-1]);
+		if (l == 1) return onseg(p, line(pol[0], pol[1])) ? 2 : 0;
+		if (l == pol.size()) return 0;
+		int t = (!ccw(p,pol[l],pol[l-1]) ? 1 : 0);
+        for(int i=-3; i<=3; i++){
+            int id = (l+i)%pol.size(), ot = (l+i+1)%pol.size();
+            if(onseg(p,line(pol[id],pol[ot]))) t = 2;
+        }
+		return t;
     }
-    // se o ponto ta dentro do poligono: retorna 0 se ta fora,
-    // 1 se ta no interior e 2 se ta na borda
+	// 0 se ta fora, 1 se ta dentro e 2 se ta na borda
     int inpol(vpt &v, pt p) { // O(n)
         int qt = 0;
         for (int i = 0; i < v.size(); i++) {
@@ -256,6 +260,7 @@ namespace geo{
 			P.push_back(P[0]), P.push_back(P[1]);
 		};
 		fix(p), fix(q); vpt ret;
+		int i=0,j=0;
 		while (i < p.size()-2 || j < q.size()-2){
 			ret.push_back(p[i] + q[j]);
 			auto c = cross(p[i+1] - p[i],q[j+1]-q[j]);
@@ -264,11 +269,11 @@ namespace geo{
 		}
 		return ret;
 	}
-	ld dist_convex(vpt p, vpt q) {
+	dd dist_convex(vpt p, vpt q) {
 		for (pt& i : p) i = i * -1;
 		auto s = minkowski(p, q);
 		if (inpol(s, pt(0, 0))) return 0;
-		ld ans = DINF;
+		dd ans = DINF;
 		for (int i = 0; i < s.size(); i++) ans = min(ans,
 				segdist(pt(0, 0), line(s[(i+1)%s.size()], s[i])));
 		return ans;
