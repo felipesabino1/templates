@@ -178,6 +178,7 @@ namespace geo{
 		int t = (!ccw(p,pol[l],pol[l-1]) ? 1 : 0);
         for(int i=-3; i<=3; i++){
             int id = (l+i)%pol.size(), ot = (l+i+1)%pol.size();
+            id += (id < 0 ? pol.size() : 0), ot += (ot < 0 ? pol.size() : 0); 
             if(onseg(p,line(pol[id],pol[ot]))) t = 2;
         }
 		return t;
